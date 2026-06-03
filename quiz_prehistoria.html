@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Eres un experto prehistórico? | Quiz · 1º ESO</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0F0C1A;
+  --panel:#1A1630;
+  --border:#2E2A4A;
+  --gold:#F5C842;
+  --gold2:#E8A020;
+  --purple:#7C5CBF;
+  --purple2:#9B7ADE;
+  --green:#2ECC71;
+  --green-bg:rgba(46,204,113,0.15);
+  --red:#E74C3C;
+  --red-bg:rgba(231,76,60,0.15);
+  --text:#F0EAF8;
+  --muted:#8880A8;
+  --white:#FFFFFF;
+}
+
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+}
+
+/* ESTRELLAS DE FONDO */
+.stars{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--d,3s) ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:0.1;}50%{opacity:0.7;}}
+
+/* CONTENEDOR */
+.wrap{width:100%;max-width:680px;padding:1.5rem 1rem 3rem;position:relative;z-index:1;}
+
+/* HEADER DEL JUEGO */
+.game-header{text-align:center;padding:1.5rem 0 1rem;}
+.game-badge{
+  display:inline-block;
+  background:var(--purple);
+  color:var(--white);
+  font-size:0.65rem;
+  font-weight:800;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  padding:4px 14px;
+  border-radius:2rem;
+  margin-bottom:0.9rem;
+}
+.game-title{
+  font-family:'Bangers',cursive;
+  font-size:clamp(2.2rem,6vw,3.4rem);
+  color:var(--gold);
+  letter-spacing:0.05em;
+  line-height:1.05;
+  text-shadow:3px 3px 0 var(--gold2);
+  margin-bottom:0.4rem;
+}
+.game-sub{
+  font-size:0.88rem;
+  color:var(--muted);
+  margin-bottom:1.2rem;
+}
+.hud{
+  display:flex;
+  gap:0.75rem;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.hud-item{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:0.5rem 1.1rem;
+  text-align:center;
+  min-width:90px;
+}
+.hud-val{
+  font-family:'Bangers',cursive;
+  font-size:1.5rem;
+  letter-spacing:0.05em;
+  display:block;
+  line-height:1;
+}
+.hud-lbl{font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+.hud-item.pts .hud-val{color:var(--gold);}
+.hud-item.num .hud-val{color:var(--purple2);}
+.hud-item.rec .hud-val{color:var(--green);}
+
+/* BARRA PROGRESO */
+.prog-wrap{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:2rem;
+  height:8px;
+  margin:1rem 0 1.5rem;
+  overflow:hidden;
+}
+.prog-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--purple),var(--purple2));
+  border-radius:2rem;
+  transition:width 0.5s ease;
+}
+
+/* PANTALLA INICIO */
+.screen{display:none;animation:popIn 0.3s ease;}
+.screen.active{display:block;}
+@keyframes popIn{from{opacity:0;transform:scale(0.96);}to{opacity:1;transform:scale(1);}}
+
+.start-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:2rem;
+  text-align:center;
+}
+.start-icon{font-size:4rem;margin-bottom:1rem;display:block;animation:bob 2.5s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-8px) rotate(3deg);}}
+.start-title{font-family:'Bangers',cursive;font-size:1.8rem;color:var(--gold);letter-spacing:0.05em;margin-bottom:0.5rem;}
+.start-body{font-size:0.9rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;max-width:420px;margin-left:auto;margin-right:auto;}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem;text-align:left;}
+@media(max-width:420px){.rules{grid-template-columns:1fr;}}
+.rule-item{
+  background:rgba(124,92,191,0.1);
+  border:1px solid rgba(124,92,191,0.25);
+  border-radius:10px;
+  padding:0.75rem;
+  font-size:0.82rem;
+  color:var(--text);
+  line-height:1.5;
+}
+.rule-item strong{color:var(--purple2);display:block;margin-bottom:2px;font-size:0.78rem;}
+
+/* PREGUNTA */
+.q-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.75rem;
+  margin-bottom:1rem;
+}
+.q-meta{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:1rem;
+}
+.q-cat{
+  font-size:0.65rem;
+  font-weight:800;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  padding:3px 10px;
+  border-radius:2rem;
+  background:rgba(124,92,191,0.2);
+  color:var(--purple2);
+  border:1px solid rgba(124,92,191,0.3);
+}
+.q-pts-badge{
+  font-size:0.7rem;
+  font-weight:800;
+  color:var(--gold);
+  background:rgba(245,200,66,0.1);
+  border:1px solid rgba(245,200,66,0.25);
+  padding:3px 10px;
+  border-radius:2rem;
+}
+.q-text{
+  font-family:'Nunito',sans-serif;
+  font-size:1.05rem;
+  font-weight:800;
+  color:var(--white);
+  line-height:1.4;
+  margin-bottom:1.3rem;
+}
+
+/* OPCIONES */
+.opts{display:flex;flex-direction:column;gap:10px;}
+.opt{
+  background:rgba(255,255,255,0.04);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:0.85rem 1.1rem;
+  font-size:0.9rem;
+  font-weight:700;
+  color:var(--text);
+  cursor:pointer;
+  text-align:left;
+  font-family:'Nunito',sans-serif;
+  transition:all 0.15s;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.opt:hover:not(:disabled){
+  background:rgba(124,92,191,0.2);
+  border-color:var(--purple2);
+  color:var(--white);
+  transform:translateX(4px);
+}
+.opt:disabled{cursor:default;transform:none;}
+.opt.correct{
+  background:var(--green-bg);
+  border-color:var(--green);
+  color:#A8F0C4;
+}
+.opt.wrong{
+  background:var(--red-bg);
+  border-color:var(--red);
+  color:#F5A89E;
+}
+.opt-letter{
+  width:28px;height:28px;
+  border-radius:8px;
+  background:rgba(255,255,255,0.08);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.78rem;
+  font-weight:900;
+  flex-shrink:0;
+  font-family:'Bangers',cursive;
+  letter-spacing:0.05em;
+}
+.opt.correct .opt-letter{background:rgba(46,204,113,0.3);color:var(--green);}
+.opt.wrong .opt-letter{background:rgba(231,76,60,0.3);color:var(--red);}
+
+/* FEEDBACK */
+.feedback{
+  background:var(--panel);
+  border-radius:12px;
+  padding:1rem 1.2rem;
+  margin-top:0.75rem;
+  font-size:0.86rem;
+  line-height:1.65;
+  display:none;
+  border-left:3px solid;
+}
+.feedback.show{display:block;}
+.feedback.ok{border-color:var(--green);color:#A8F0C4;}
+.feedback.ko{border-color:var(--red);color:#F5A89E;}
+.feedback .fb-head{
+  font-weight:900;
+  font-size:0.9rem;
+  margin-bottom:0.3rem;
+  display:flex;align-items:center;gap:6px;
+}
+.feedback .fb-body{color:var(--muted);font-weight:600;}
+.feedback.ok .fb-body{color:rgba(168,240,196,0.8);}
+.feedback.ko .fb-body{color:rgba(245,168,158,0.8);}
+
+/* BTN SIGUIENTE */
+.btn-next{
+  width:100%;
+  background:var(--purple);
+  border:none;
+  border-radius:12px;
+  padding:1rem;
+  font-family:'Bangers',cursive;
+  font-size:1.1rem;
+  letter-spacing:0.08em;
+  color:var(--white);
+  cursor:pointer;
+  margin-top:0.75rem;
+  transition:background 0.15s,transform 0.1s;
+  display:none;
+}
+.btn-next:hover{background:var(--purple2);transform:translateY(-2px);}
+.btn-next.show{display:block;}
+
+/* COMBO */
+.combo-flash{
+  position:fixed;
+  top:30%;left:50%;
+  transform:translateX(-50%) scale(0);
+  background:var(--gold);
+  color:var(--bg);
+  font-family:'Bangers',cursive;
+  font-size:2rem;
+  letter-spacing:0.1em;
+  padding:0.5rem 2rem;
+  border-radius:2rem;
+  z-index:999;
+  pointer-events:none;
+  transition:transform 0.2s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s;
+  opacity:0;
+}
+.combo-flash.show{transform:translateX(-50%) scale(1);opacity:1;}
+
+/* BTN START */
+.btn-start{
+  background:var(--gold);
+  border:none;
+  border-radius:14px;
+  padding:1rem 3rem;
+  font-family:'Bangers',cursive;
+  font-size:1.4rem;
+  letter-spacing:0.1em;
+  color:var(--bg);
+  cursor:pointer;
+  transition:transform 0.15s,background 0.15s;
+  box-shadow:0 4px 0 var(--gold2);
+}
+.btn-start:hover{transform:translateY(-3px);background:#FFD54F;}
+.btn-start:active{transform:translateY(0);box-shadow:none;}
+
+/* PANTALLA FINAL */
+.result-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:2rem;
+  text-align:center;
+}
+.result-trophy{font-size:5rem;display:block;margin-bottom:0.5rem;}
+.result-grade{
+  font-family:'Bangers',cursive;
+  font-size:clamp(1.5rem,5vw,2.2rem);
+  letter-spacing:0.05em;
+  margin-bottom:0.3rem;
+}
+.result-score{
+  font-family:'Bangers',cursive;
+  font-size:3.5rem;
+  color:var(--gold);
+  text-shadow:3px 3px 0 var(--gold2);
+  display:block;
+  margin-bottom:0.3rem;
+}
+.result-sub{font-size:0.88rem;color:var(--muted);margin-bottom:1.5rem;}
+
+.result-breakdown{
+  background:rgba(0,0,0,0.2);
+  border-radius:12px;
+  padding:1rem;
+  margin-bottom:1.5rem;
+  text-align:left;
+}
+.rb-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0.45rem 0;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  font-size:0.83rem;
+}
+.rb-row:last-child{border-bottom:none;}
+.rb-icon{width:22px;text-align:center;flex-shrink:0;}
+.rb-q{flex:1;color:var(--muted);}
+.rb-res{font-weight:800;font-size:0.8rem;}
+.rb-res.ok{color:var(--green);}
+.rb-res.ko{color:var(--red);}
+
+.result-medals{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem;}
+.medal{
+  background:rgba(124,92,191,0.15);
+  border:1px solid rgba(124,92,191,0.3);
+  border-radius:10px;
+  padding:0.5rem 0.9rem;
+  font-size:0.78rem;
+  font-weight:800;
+  color:var(--purple2);
+}
+
+.btn-replay{
+  background:var(--purple);
+  border:none;
+  border-radius:12px;
+  padding:0.9rem 2.5rem;
+  font-family:'Bangers',cursive;
+  font-size:1.2rem;
+  letter-spacing:0.1em;
+  color:var(--white);
+  cursor:pointer;
+  transition:background 0.15s,transform 0.1s;
+  box-shadow:0 3px 0 #4A3580;
+}
+.btn-replay:hover{background:var(--purple2);transform:translateY(-2px);}
+</style>
+</head>
+<body>
+
+<!-- ESTRELLAS -->
+<div class="stars" id="stars"></div>
+
+<div class="wrap">
+  <div class="game-header">
+    <span class="game-badge">Geografía e Historia · 1º ESO</span>
+    <h1 class="game-title">¿Eres un experto<br>prehistórico?</h1>
+    <p class="game-sub">Quiz de gamificación · La Prehistoria</p>
+    <div class="hud">
+      <div class="hud-item pts"><span class="hud-val" id="hud-pts">0</span><span class="hud-lbl">Puntos</span></div>
+      <div class="hud-item num"><span class="hud-val" id="hud-num">0/10</span><span class="hud-lbl">Preguntas</span></div>
+      <div class="hud-item rec"><span class="hud-val" id="hud-streak">0🔥</span><span class="hud-lbl">Racha</span></div>
+    </div>
+  </div>
+
+  <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+
+  <!-- PANTALLA INICIO -->
+  <div class="screen active" id="scr-start">
+    <div class="start-card">
+      <span class="start-icon">🦴</span>
+      <h2 class="start-title">¡Prepárate para viajar 2 millones de años atrás!</h2>
+      <p class="start-body">10 preguntas sobre la Prehistoria te esperan. Demuestra que sabes de Paleolítico, Neolítico, arte rupestre y mucho más. ¡Cada respuesta correcta vale puntos, y las rachas te dan bonus!</p>
+      <div class="rules">
+        <div class="rule-item"><strong>10 preguntas</strong>Cubre todo el temario de Prehistoria de 1º ESO.</div>
+        <div class="rule-item"><strong>100 pts por acierto</strong>+50 bonus por cada respuesta en racha.</div>
+        <div class="rule-item"><strong>Explicación inmediata</strong>Cada respuesta incluye un dato extra.</div>
+        <div class="rule-item"><strong>Resultado final</strong>Puntuación, medallas y resumen detallado.</div>
+      </div>
+      <button class="btn-start" onclick="startGame()">¡ Empezar ! 🚀</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA PREGUNTA -->
+  <div class="screen" id="scr-q">
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-cat" id="q-cat">Categoría</span>
+        <span class="q-pts-badge" id="q-pts-badge">100 pts</span>
+      </div>
+      <div class="q-text" id="q-text">Pregunta aquí</div>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="feedback">
+        <div class="fb-head" id="fb-head"></div>
+        <div class="fb-body" id="fb-body"></div>
+      </div>
+      <button class="btn-next" id="btn-next" onclick="nextQ()">Siguiente pregunta →</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA FINAL -->
+  <div class="screen" id="scr-end">
+    <div class="result-card">
+      <span class="result-trophy" id="res-trophy">🏆</span>
+      <div class="result-grade" id="res-grade"></div>
+      <span class="result-score" id="res-score"></span>
+      <div class="result-sub" id="res-sub"></div>
+      <div class="result-medals" id="res-medals"></div>
+      <div class="result-breakdown" id="res-breakdown"></div>
+      <button class="btn-replay" onclick="restartGame()">🔄 Jugar otra vez</button>
+    </div>
+  </div>
+</div>
+
+<div class="combo-flash" id="combo">¡RACHA! +50</div>
+
+<script>
+const QS = [
+  {
+    cat:"Evolución humana",
+    q:"¿En qué continente apareció el género Homo por primera vez?",
+    opts:["Asia","Europa","África","América"],
+    ans:2,
+    exp:"El género Homo apareció en África hace unos 2,5 millones de años. Desde allí se extendió por Asia y Europa en sucesivas migraciones. El Homo sapiens, nuestra especie, surgió también en África hace unos 300.000 años."
+  },
+  {
+    cat:"Paleolítico",
+    q:"¿Cómo se llama la etapa de la Prehistoria en la que los humanos vivían como cazadores y recolectores nómadas?",
+    opts:["Neolítico","Edad del Bronce","Paleolítico","Calcolítico"],
+    ans:2,
+    exp:"El Paleolítico (2,5 millones – 10.000 a.C.) es la etapa en la que los humanos vivían en pequeños grupos nómadas cazando animales y recolectando plantas. Representa más del 99% de la historia humana."
+  },
+  {
+    cat:"Tecnología",
+    q:"¿Qué material usaban principalmente los humanos del Paleolítico para fabricar herramientas?",
+    opts:["Bronce","Madera","Hierro","Sílex (piedra)"],
+    ans:3,
+    exp:"El sílex es una roca volcánica que al ser tallada crea filos muy afilados. Los humanos del Paleolítico la golpeaban con técnica para fabricar cuchillos, raspadores, puntas de lanza y hachas. De ahí el nombre 'Edad de Piedra'."
+  },
+  {
+    cat:"Arte rupestre",
+    q:"¿Dónde se encuentran las famosas pinturas rupestres conocidas como 'el gran techo de los bisontes'?",
+    opts:["Cueva de Lascaux (Francia)","Cueva de Altamira (España)","Cueva de Chauvet (Francia)","Cueva de El Castillo (España)"],
+    ans:1,
+    exp:"El gran techo de Altamira, en Santillana del Mar (Cantabria), tiene 18 metros de largo y muestra bisontes, ciervos y caballos pintados hace unos 14.000 años. Fue declarado Patrimonio de la Humanidad por la UNESCO."
+  },
+  {
+    cat:"Arte rupestre",
+    q:"¿Cuántos años tenía María Sautuola cuando descubrió las pinturas de Altamira?",
+    opts:["14 años","22 años","8 años","35 años"],
+    ans:2,
+    exp:"María Sautuola tenía 8 años en 1879 cuando exclamó '¡Mira, papá, bueyes!' al ver los bisontes en el techo. Su padre, Marcelino Sanz de Sautuola, era quien dirigía la excavación. Al principio nadie creyó que las pinturas fueran auténticas."
+  },
+  {
+    cat:"Revolución Neolítica",
+    q:"¿Cuál fue el principal cambio que marcó el inicio del Neolítico?",
+    opts:["El descubrimiento del fuego","La invención de la escritura","El paso de la caza a la agricultura y ganadería","El uso de los metales"],
+    ans:2,
+    exp:"La Revolución Neolítica (hacia el 10.000 a.C.) fue el paso de vivir cazando y recolectando a cultivar plantas y criar animales. Esto permitió el sedentarismo, los poblados permanentes y un gran aumento de la población."
+  },
+  {
+    cat:"Neolítico",
+    q:"¿Cuál de estos materiales fue inventado durante el Neolítico para almacenar alimentos?",
+    opts:["El vidrio","El bronce","La cerámica","El hierro"],
+    ans:2,
+    exp:"La cerámica (vasijas de barro cocido) es uno de los inventos más importantes del Neolítico. Permitió almacenar grano, conservar agua y cocinar. Es el primer material creado por los humanos que no existe en la naturaleza."
+  },
+  {
+    cat:"Megalitismo",
+    q:"¿Cómo se llama el monumento megalítico formado por piedras verticales que sostienen una horizontal, usado como tumba colectiva?",
+    opts:["Menhir","Crómlech","Túmulo","Dolmen"],
+    ans:3,
+    exp:"Un dolmen es una cámara funeraria formada por varias piedras verticales (ortostatos) que sostienen una gran losa horizontal. Se usaban como tumbas colectivas donde se enterraba a varias personas a lo largo de generaciones."
+  },
+  {
+    cat:"Edad de los Metales",
+    q:"¿Cuál fue el primer metal que los seres humanos aprendieron a trabajar?",
+    opts:["Hierro","Bronce","Plata","Cobre"],
+    ans:3,
+    exp:"El cobre fue el primer metal trabajado por los humanos (hacia el 5.000 a.C.) porque se puede encontrar en estado puro en la naturaleza y tiene un punto de fusión relativamente bajo. Mezclándolo con estaño se obtenía el bronce, mucho más duro."
+  },
+  {
+    cat:"Fin de la Prehistoria",
+    q:"¿Qué invento marca el fin de la Prehistoria y el comienzo de la Historia?",
+    opts:["La rueda","La escritura","El arado","La moneda"],
+    ans:1,
+    exp:"La escritura cuneiforme, inventada por los sumerios en Mesopotamia hacia el 3.500 a.C., marca el fin de la Prehistoria. Los primeros textos eran registros comerciales: contaban cabezas de ganado y sacos de grano. ¡La primera escritura fue una hoja de cálculo!"
+  }
+];
+
+let cur=0, score=0, streak=0, maxStreak=0, results=[];
+let shuffled=[];
+
+function shuffle(arr){return [...arr].sort(()=>Math.random()-0.5);}
+
+function startGame(){
+  cur=0; score=0; streak=0; maxStreak=0; results=[];
+  shuffled = shuffle(QS);
+  showScreen('scr-q');
+  renderQ();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function updateHUD(){
+  document.getElementById('hud-pts').textContent = score;
+  document.getElementById('hud-num').textContent = cur+'/10';
+  document.getElementById('hud-streak').textContent = streak+'🔥';
+  document.getElementById('prog').style.width = (cur/10*100)+'%';
+}
+
+function renderQ(){
+  const q = shuffled[cur];
+  document.getElementById('q-cat').textContent = q.cat;
+  document.getElementById('q-pts-badge').textContent = streak>=2 ? '150 pts 🔥' : '100 pts';
+  document.getElementById('q-text').textContent = q.q;
+  const optsEl = document.getElementById('opts');
+  optsEl.innerHTML='';
+  const letters=['A','B','C','D'];
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.onclick=()=>answer(i);
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('btn-next').className='btn-next';
+  updateHUD();
+}
+
+function answer(i){
+  const q=shuffled[cur];
+  const correct=i===q.ans;
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===q.ans) b.classList.add('correct');
+  });
+  if(!correct) btns[i].classList.add('wrong');
+
+  const pts = correct ? (streak>=2?150:100) : 0;
+  if(correct){
+    score+=pts;
+    streak++;
+    maxStreak=Math.max(maxStreak,streak);
+    if(streak>=2) showCombo();
+  } else {
+    streak=0;
+  }
+  results.push({q:q.q,correct,cat:q.cat});
+
+  const fb=document.getElementById('feedback');
+  const fbHead=document.getElementById('fb-head');
+  const fbBody=document.getElementById('fb-body');
+
+  if(correct){
+    fbHead.innerHTML='✅ ¡Correcto! +'+pts+' puntos';
+    fb.className='feedback ok show';
+  } else {
+    fbHead.innerHTML='❌ Incorrecto';
+    fb.className='feedback ko show';
+  }
+  fbBody.textContent=q.exp;
+  document.getElementById('btn-next').className='btn-next show';
+  document.getElementById('btn-next').textContent = cur===9?'Ver resultados 🏆':'Siguiente pregunta →';
+  updateHUD();
+}
+
+function showCombo(){
+  const el=document.getElementById('combo');
+  el.textContent='¡RACHA x'+streak+'! +50🔥';
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),1200);
+}
+
+function nextQ(){
+  cur++;
+  if(cur>=10){showResults();}
+  else{renderQ();}
+}
+
+function showResults(){
+  showScreen('scr-end');
+  document.getElementById('prog').style.width='100%';
+  document.getElementById('hud-num').textContent='10/10';
+
+  const correct=results.filter(r=>r.correct).length;
+  const pct=correct/10;
+
+  let trophy,grade,color;
+  if(pct>=0.9){trophy='🏆';grade='¡Experto Prehistórico!';color='#F5C842';}
+  else if(pct>=0.7){trophy='🥇';grade='¡Gran historiador!';color='#C0C0C0';}
+  else if(pct>=0.5){trophy='🥈';grade='Buen trabajo';color='#CD7F32';}
+  else{trophy='🦕';grade='¡A repasar!';color='#8880A8';}
+
+  document.getElementById('res-trophy').textContent=trophy;
+  document.getElementById('res-grade').textContent=grade;
+  document.getElementById('res-grade').style.color=color;
+  document.getElementById('res-score').textContent=score+' pts';
+  document.getElementById('res-sub').textContent=correct+' de 10 respuestas correctas · Racha máxima: '+maxStreak;
+
+  // Medallas
+  const medals=[];
+  if(correct===10) medals.push('⭐ Puntuación perfecta');
+  if(maxStreak>=5) medals.push('🔥 Racha de '+maxStreak);
+  if(correct>=8) medals.push('📚 Gran conocedor');
+  if(results.filter(r=>r.cat==='Arte rupestre'&&r.correct).length===2) medals.push('🎨 Maestro del arte');
+  if(medals.length===0) medals.push('💪 Sigue practicando');
+  document.getElementById('res-medals').innerHTML=medals.map(m=>`<span class="medal">${m}</span>`).join('');
+
+  // Desglose
+  const bd=document.getElementById('res-breakdown');
+  bd.innerHTML=results.map((r,i)=>`
+    <div class="rb-row">
+      <span class="rb-icon">${r.correct?'✅':'❌'}</span>
+      <span class="rb-q">P${i+1} · ${r.cat}</span>
+      <span class="rb-res ${r.correct?'ok':'ko'}">${r.correct?'Correcto':'Incorrecto'}</span>
+    </div>`).join('');
+}
+
+function restartGame(){
+  showScreen('scr-start');
+  score=0;streak=0;cur=0;
+  document.getElementById('hud-pts').textContent='0';
+  document.getElementById('hud-num').textContent='0/10';
+  document.getElementById('hud-streak').textContent='0🔥';
+  document.getElementById('prog').style.width='0%';
+}
+
+// Estrellas de fondo
+(function(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const d=document.createElement('div');
+    d.className='star';
+    const size=Math.random()*2+1;
+    d.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*3+2).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s`;
+    s.appendChild(d);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mural Digital: La Prehistoria | 1º ESO</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg: #1a1612;
+  --board: #221e19;
+  --card-w: 220px;
+  --gap: 18px;
+
+  --pal: #3B2F1E;
+  --neo: #1A3329;
+  --metal: #1C1F38;
+  --tag-pal: #C17F3B;
+  --tag-neo: #2A9D6F;
+  --tag-metal: #5B6FBF;
+
+  --text-light: #F0E8D8;
+  --text-muted: #A09078;
+  --white: #FDFAF4;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text-light);
+  min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+  background: var(--board);
+  border-bottom: 1px solid #3A3228;
+  padding: 1.4rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.header-left .eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tag-pal);
+  margin-bottom: 0.25rem;
+}
+.header-left h1 {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--white);
+  line-height: 1.1;
+}
+.header-left p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+  font-family: 'Nunito Sans', sans-serif;
+}
+
+.legend {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+.dot-pal { background: var(--tag-pal); }
+.dot-neo { background: var(--tag-neo); }
+.dot-metal { background: var(--tag-metal); }
+
+/* BARRA FILTROS */
+.filter-bar {
+  padding: 0.9rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #2E2820;
+}
+.filter-btn {
+  background: transparent;
+  border: 1px solid #3A3228;
+  color: var(--text-muted);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.35rem 0.9rem;
+  border-radius: 2rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-btn:hover { border-color: #6A5A45; color: var(--text-light); }
+.filter-btn.active { color: var(--white); }
+.filter-btn.active[data-f="all"] { background:#3A3228; border-color:#5A4E40; }
+.filter-btn.active[data-f="paleolitico"] { background: #3B2F1E; border-color: var(--tag-pal); color: var(--tag-pal); }
+.filter-btn.active[data-f="neolitico"] { background: #1A3329; border-color: var(--tag-neo); color: var(--tag-neo); }
+.filter-btn.active[data-f="metal"] { background: #1C1F38; border-color: var(--tag-metal); color: var(--tag-metal); }
+
+.filter-label {
+  font-size: 0.75rem;
+  color: #5A4E40;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-right: 0.2rem;
+}
+
+/* TABLERO */
+.board {
+  padding: 2rem;
+}
+
+/* LÍNEA DEL TIEMPO */
+.timeline-strip {
+  background: var(--board);
+  border: 1px solid #2E2820;
+  border-radius: 12px;
+  padding: 1.2rem 2rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3A3228 transparent;
+}
+.tl-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 100px;
+}
+.tl-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2px solid;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.tl-dot.pal { border-color: var(--tag-pal); background: #3B2F1E; }
+.tl-dot.neo { border-color: var(--tag-neo); background: #1A3329; }
+.tl-dot.metal { border-color: var(--tag-metal); background: #1C1F38; }
+.tl-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-top: 6px;
+  text-align: center;
+  color: var(--text-muted);
+  max-width: 90px;
+  line-height: 1.3;
+}
+.tl-date {
+  font-size: 0.65rem;
+  color: #5A4E40;
+  margin-top: 2px;
+  text-align: center;
+}
+.tl-connector {
+  flex: 1;
+  height: 2px;
+  background: #2E2820;
+  min-width: 30px;
+  margin-bottom: 26px;
+}
+.tl-connector.pal { background: #6B4A25; }
+.tl-connector.neo { background: #1A5A40; }
+.tl-connector.metal { background: #2A3060; }
+
+/* COLUMNAS */
+.columns {
+  display: flex;
+  gap: var(--gap);
+  align-items: flex-start;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: #3A3228 transparent;
+}
+
+.column {
+  flex-shrink: 0;
+  width: var(--card-w);
+}
+.col-header {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid;
+}
+.col-header.pal { border-color: var(--tag-pal); }
+.col-header.neo { border-color: var(--tag-neo); }
+.col-header.metal { border-color: var(--tag-metal); }
+
+.col-header .col-era {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.col-header.pal .col-era { color: var(--tag-pal); }
+.col-header.neo .col-era { color: var(--tag-neo); }
+.col-header.metal .col-era { color: var(--tag-metal); }
+
+.col-header h2 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1.2;
+}
+.col-header .col-dates {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-family: 'Nunito Sans', sans-serif;
+}
+
+/* TARJETAS */
+.card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: #2A2420;
+  border: 1px solid #3A3228;
+  border-radius: 10px;
+  padding: 14px;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.card:hover {
+  transform: translateY(-3px);
+}
+.card.pal:hover { border-color: var(--tag-pal); }
+.card.neo:hover { border-color: var(--tag-neo); }
+.card.metal:hover { border-color: var(--tag-metal); }
+
+.card-accent {
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  border-radius: 10px 0 0 10px;
+}
+.card.pal .card-accent { background: var(--tag-pal); }
+.card.neo .card-accent { background: var(--tag-neo); }
+.card.metal .card-accent { background: var(--tag-metal); }
+
+.card-icon {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+  display: block;
+  line-height: 1;
+}
+.card-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1.3;
+  margin-bottom: 5px;
+}
+.card-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  font-family: 'Nunito Sans', sans-serif;
+}
+.card-tag {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 2rem;
+  margin-top: 8px;
+}
+.card.pal .card-tag { background: #3B2F1E; color: var(--tag-pal); border: 1px solid #6B4A25; }
+.card.neo .card-tag { background: #1A3329; color: var(--tag-neo); border: 1px solid #1A6A4A; }
+.card.metal .card-tag { background: #1C1F38; color: var(--tag-metal); border: 1px solid #3A4080; }
+
+.card.hidden { display: none; }
+
+/* MODAL */
+.modal-overlay {
+  display: none;
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(10,8,6,0.85);
+  z-index: 200;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 3rem 1rem;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #2A2420;
+  border: 1px solid #4A3E30;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 500px;
+  padding: 2rem;
+  position: relative;
+}
+.modal-close {
+  position: absolute;
+  top: 1rem; right: 1rem;
+  background: #3A3228;
+  border: none;
+  color: var(--text-muted);
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 30px;
+  text-align: center;
+  font-family: monospace;
+  transition: background 0.15s;
+}
+.modal-close:hover { background: #4A3E30; color: var(--white); }
+.modal-era {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+.modal-icon { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+.modal-title {
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--white);
+  margin-bottom: 0.3rem;
+}
+.modal-date {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  font-family: 'Nunito Sans', sans-serif;
+}
+.modal-body {
+  font-size: 0.88rem;
+  color: #C0B09A;
+  line-height: 1.7;
+  font-family: 'Nunito Sans', sans-serif;
+  margin-bottom: 1.2rem;
+}
+.modal-curious {
+  background: #1E1B16;
+  border: 1px solid #3A3228;
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-family: 'Nunito Sans', sans-serif;
+  font-style: italic;
+  line-height: 1.6;
+}
+.modal-curious strong {
+  display: block;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+  color: #6A5A45;
+}
+
+/* COUNTER */
+.counter-bar {
+  padding: 0.7rem 2rem;
+  background: var(--board);
+  border-top: 1px solid #2E2820;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.counter-bar span strong { color: var(--white); }
+
+/* AREA PARA EL MODAL */
+.board-wrap {
+  position: relative;
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <p class="eyebrow">Mural digital cooperativo · 1º ESO</p>
+    <h1>La Prehistoria</h1>
+    <p>Haz clic en cualquier tarjeta para ampliar la información</p>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-pal"></div>Paleolítico</div>
+    <div class="legend-item"><div class="legend-dot dot-neo"></div>Neolítico</div>
+    <div class="legend-item"><div class="legend-dot dot-metal"></div>Edad de los Metales</div>
+  </div>
+</header>
+
+<div class="filter-bar">
+  <span class="filter-label">Filtrar:</span>
+  <button class="filter-btn active" data-f="all">Todos los períodos</button>
+  <button class="filter-btn" data-f="paleolitico">Paleolítico</button>
+  <button class="filter-btn" data-f="neolitico">Neolítico</button>
+  <button class="filter-btn" data-f="metal">Edad de los Metales</button>
+</div>
+
+<div class="board-wrap">
+
+  <div class="board">
+
+    <div class="timeline-strip" aria-label="Línea del tiempo de la Prehistoria">
+      <div class="tl-item">
+        <div class="tl-dot pal"></div>
+        <div class="tl-label">Aparición del Homo habilis</div>
+        <div class="tl-date">2,5 M a.C.</div>
+      </div>
+      <div class="tl-connector pal"></div>
+      <div class="tl-item">
+        <div class="tl-dot pal"></div>
+        <div class="tl-label">Primer fuego controlado</div>
+        <div class="tl-date">400.000 a.C.</div>
+      </div>
+      <div class="tl-connector pal"></div>
+      <div class="tl-item">
+        <div class="tl-dot pal"></div>
+        <div class="tl-label">Arte rupestre</div>
+        <div class="tl-date">40.000 a.C.</div>
+      </div>
+      <div class="tl-connector pal"></div>
+      <div class="tl-item">
+        <div class="tl-dot neo"></div>
+        <div class="tl-label">Agricultura y ganadería</div>
+        <div class="tl-date">10.000 a.C.</div>
+      </div>
+      <div class="tl-connector neo"></div>
+      <div class="tl-item">
+        <div class="tl-dot neo"></div>
+        <div class="tl-label">Primeras ciudades</div>
+        <div class="tl-date">7.000 a.C.</div>
+      </div>
+      <div class="tl-connector neo"></div>
+      <div class="tl-item">
+        <div class="tl-dot neo"></div>
+        <div class="tl-label">Megalitos</div>
+        <div class="tl-date">4.000 a.C.</div>
+      </div>
+      <div class="tl-connector metal"></div>
+      <div class="tl-item">
+        <div class="tl-dot metal"></div>
+        <div class="tl-label">Edad del Cobre</div>
+        <div class="tl-date">3.000 a.C.</div>
+      </div>
+      <div class="tl-connector metal"></div>
+      <div class="tl-item">
+        <div class="tl-dot metal"></div>
+        <div class="tl-label">Edad del Bronce</div>
+        <div class="tl-date">2.000 a.C.</div>
+      </div>
+      <div class="tl-connector metal"></div>
+      <div class="tl-item">
+        <div class="tl-dot metal"></div>
+        <div class="tl-label">Escritura · Fin Prehistoria</div>
+        <div class="tl-date">3.500 a.C.</div>
+      </div>
+    </div>
+
+    <div class="columns" id="columns">
+
+      <!-- COLUMNA PALEOLÍTICO -->
+      <div class="column" data-era="paleolitico">
+        <div class="col-header pal">
+          <div class="col-era">Paleolítico</div>
+          <h2>Edad de Piedra Antigua</h2>
+          <div class="col-dates">2,5 millones a.C. — 10.000 a.C.</div>
+        </div>
+        <div class="card-stack">
+
+          <div class="card pal" data-era="paleolitico" data-title="Los primeros humanos" data-icon="🦴" data-date="2,5 millones a.C." data-body="El género Homo apareció en África hace unos 2,5 millones de años. Los primeros representantes, como el Homo habilis, ya fabricaban herramientas toscas de piedra. Con el tiempo evolucionaron hasta el Homo erectus, el Homo heidelbergensis y, finalmente, el Homo sapiens, que es nuestra especie." data-curious="El Homo sapiens es la única especie del género Homo que ha sobrevivido hasta hoy. Todos los demás se extinguieron. Los neandertales desaparecieron hace unos 40.000 años.">
+            <div class="card-accent"></div>
+            <span class="card-icon">🦴</span>
+            <div class="card-title">Los primeros humanos</div>
+            <div class="card-desc">El género Homo en África. Evolución desde el Homo habilis hasta el Homo sapiens.</div>
+            <span class="card-tag">Evolución humana</span>
+          </div>
+
+          <div class="card pal" data-era="paleolitico" data-title="Cazadores y recolectores" data-icon="🏹" data-date="Paleolítico · toda la etapa" data-body="Los humanos del Paleolítico vivían en pequeños grupos nómadas de 20-30 personas. Se alimentaban cazando animales (bisontes, mamuts, ciervos) y recolectando frutos, raíces y bayas. No cultivaban ni criaban animales: dependían completamente de lo que les ofrecía la naturaleza. Se desplazaban siguiendo a los animales y las estaciones." data-curious="Los estudios de genética y nutrición actuales demuestran que la dieta paleolítica era extraordinariamente variada. En una sola semana, un grupo podía consumir más de 50 especies de plantas diferentes.">
+            <div class="card-accent"></div>
+            <span class="card-icon">🏹</span>
+            <div class="card-title">Cazadores y recolectores</div>
+            <div class="card-desc">Vida nómada en grupos pequeños. Dependencia total del entorno natural.</div>
+            <span class="card-tag">Economía</span>
+          </div>
+
+          <div class="card pal" data-era="paleolitico" data-title="El dominio del fuego" data-icon="🔥" data-date="400.000 a.C. aprox." data-body="Controlar el fuego fue uno de los grandes saltos de la humanidad. Permitió cocinar los alimentos (lo que mejoró la nutrición y aumentó el tamaño del cerebro), dar calor en invierno, ahuyentar a los depredadores y fabricar herramientas más resistentes endureciendo la madera y el hueso. El fuego también se convirtió en centro de vida social: se contaban historias, se tomaban decisiones y se establecían vínculos alrededor de él." data-curious="Cocinar los alimentos tiene un efecto biológico profundo: los almidones cocidos aportan hasta un 40% más de energía que los crudos. Algunos científicos creen que la cocina fue clave para el desarrollo del cerebro humano.">
+            <div class="card-accent"></div>
+            <span class="card-icon">🔥</span>
+            <div class="card-title">El dominio del fuego</div>
+            <div class="card-desc">Calor, protección, cocina y vida social. El fuego lo transformó todo.</div>
+            <span class="card-tag">Tecnología</span>
+          </div>
+
+          <div class="card pal" data-era="paleolitico" data-title="Herramientas de piedra" data-icon="🪨" data-date="2,5 M a.C. — 10.000 a.C." data-body="Las herramientas del Paleolítico se fabricaban tallando piedras duras (principalmente sílex) para crear filos cortantes. Las primeras eran muy toscas (chopper, bifaz), pero con el tiempo se volvieron cada vez más elaboradas. También usaban hueso, asta y madera. Hacia el final del Paleolítico aparecieron herramientas muy refinadas: agujas de hueso, arpones, propulsores..." data-curious="El sílex es una roca volcánica que, al ser golpeada con técnica, se fractura creando filos más afilados que un bisturí de cirujano. En algunas cirugías actuales se han experimentado hojas de obsidiana (otra roca volcánica similar) por esta razón.">
+            <div class="card-accent"></div>
+            <span class="card-icon">🪨</span>
+            <div class="card-title">Herramientas de piedra</div>
+            <div class="card-desc">Del tosco chopper a la delicada aguja de hueso. La evolución de la tecnología lítica.</div>
+            <span class="card-tag">Tecnología</span>
+          </div>
+
+          <div class="card pal" data-era="paleolitico" data-title="Arte rupestre" data-icon="🎨" data-date="40.000 — 10.000 a.C." data-body="Las pinturas rupestres son uno de los testimonios más impresionantes de los humanos del Paleolítico. En cuevas como Altamira (Cantabria, España) o Lascaux (Francia) pintaron bisontes, caballos, ciervos y manos con pigmentos naturales. La función exacta de este arte no se conoce con certeza: ¿rituales de caza? ¿narraciones? ¿mapas de recursos? Lo que sí sabemos es que demuestra una gran capacidad simbólica y artística." data-curious="Las pinturas de la cueva de Altamira fueron descubiertas en 1879 por la niña María Sautuola, de 8 años, mientras su padre excavaba. Al principio nadie creyó que fueran auténticas: parecían demasiado perfectas para ser prehistóricas.">
+            <div class="card-accent"></div>
+            <span class="card-icon">🎨</span>
+            <div class="card-title">Arte rupestre</div>
+            <div class="card-desc">Altamira, Lascaux, El Castillo. Las primeras obras de arte de la humanidad.</div>
+            <span class="card-tag">Arte y cultura</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- COLUMNA NEOLÍTICO -->
+      <div class="column" data-era="neolitico">
+        <div class="col-header neo">
+          <div class="col-era">Neolítico</div>
+          <h2>La Revolución Agrícola</h2>
+          <div class="col-dates">10.000 a.C. — 3.500 a.C.</div>
+        </div>
+        <div class="card-stack">
+
+          <div class="card neo" data-era="neolitico" data-title="La Revolución Neolítica" data-icon="🌾" data-date="10.000 a.C." data-body="El paso de la caza y recolección a la agricultura y ganadería es el mayor cambio de la historia humana antes de la Revolución Industrial. Ocurrió primero en el Creciente Fértil (Oriente Próximo) y luego se extendió por todo el mundo. Los humanos aprendieron a cultivar plantas (trigo, cebada, legumbres) y a criar animales (ovejas, cabras, cerdos). Esto permitió tener alimento asegurado y vivir en un mismo lugar." data-curious="La Revolución Neolítica no fue una decisión consciente. Nadie decidió 'vamos a empezar a cultivar'. Fue un proceso gradual que duró miles de años, impulsado por el cambio climático al final de la última glaciación.">
+            <div class="card-accent"></div>
+            <span class="card-icon">🌾</span>
+            <div class="card-title">La Revolución Neolítica</div>
+            <div class="card-desc">De nómadas a sedentarios. El cambio que transformó para siempre la humanidad.</div>
+            <span class="card-tag">Gran cambio</span>
+          </div>
+
+          <div class="card neo" data-era="neolitico" data-title="Agricultura y ganadería" data-icon="🐄" data-date="10.000 — 5.000 a.C." data-body="Los primeros cultivos fueron el trigo y la cebada en Oriente Próximo. Poco después llegaron el arroz en Asia y el maíz en América. Los animales domésticos más antiguos fueron el perro (que ya acompañaba a los cazadores del Paleolítico), seguido de las ovejas, cabras, cerdos y bueyes. La ganadería aportó leche, carne, lana, pieles y fuerza de trabajo. Los bueyes permitieron usar el arado y aumentar enormemente la producción agrícola." data-curious="El trigo y el arroz que cultivamos hoy son muy diferentes de sus antepasados silvestres. Han sido modificados genéticamente durante miles de años de selección artificial por parte de los agricultores. Básicamente, llevamos 10.000 años haciendo transgénicos.">
+            <div class="card-accent"></div>
+            <span class="card-icon">🐄</span>
+            <div class="card-title">Agricultura y ganadería</div>
+            <div class="card-desc">Trigo, cebada, ovejas, bueyes. Los primeros cultivos y rebaños de la historia.</div>
+            <span class="card-tag">Economía</span>
+          </div>
+
+          <div class="card neo" data-era="neolitico" data-title="Los primeros poblados" data-icon="🏡" data-date="9.000 — 6.000 a.C." data-body="El sedentarismo permitió construir viviendas permanentes y formar los primeros poblados. Las casas neolíticas eran rectangulares, con paredes de adobe (barro seco) o madera, cubiertas con ramas y paja. Los poblados tenían entre 50 y 500 habitantes. Çatal Hüyük (Turquía, 7.500 a.C.) es uno de los primeros pueblos conocidos: tenía más de 8.000 habitantes y casas sin puertas (se entraba por el techo)." data-curious="En Çatal Hüyük las casas estaban tan juntas que no había calles. Para ir de una casa a otra había que cruzar los tejados. Los muertos se enterraban debajo del suelo de la propia casa, bajo la cama.">
+            <div class="card-accent"></div>
+            <span class="card-icon">🏡</span>
+            <div class="card-title">Los primeros poblados</div>
+            <div class="card-desc">Çatal Hüyük, Jericó. Las primeras comunidades sedentarias de la historia.</div>
+            <span class="card-tag">Sociedad</span>
+          </div>
+
+          <div class="card neo" data-era="neolitico" data-title="Cerámica y tejido" data-icon="🏺" data-date="8.000 a.C. aprox." data-body="Con el sedentarismo surgieron nuevas necesidades: almacenar el grano, transportar el agua, conservar la comida. Así nació la cerámica: recipientes de barro cocido al fuego. La cerámica neolítica es la primera vez que los humanos crean un material completamente nuevo que no existe en la naturaleza. También inventaron el telar para fabricar tejidos con lana de oveja y lino." data-curious="La cerámica es tan resistente al paso del tiempo que los arqueólogos pueden reconstruir toda la historia de un yacimiento analizando los fragmentos de vasijas. Cada cultura tiene un estilo propio, y los cambios en el estilo cerámico señalan invasiones, migraciones o contactos comerciales.">
+            <div class="card-accent"></div>
+            <span class="card-icon">🏺</span>
+            <div class="card-title">Cerámica y tejido</div>
+            <div class="card-desc">Las primeras vasijas y telas. Nuevas tecnologías para una nueva forma de vida.</div>
+            <span class="card-tag">Tecnología</span>
+          </div>
+
+          <div class="card neo" data-era="neolitico" data-title="Megalitos" data-icon="🗿" data-date="4.500 — 2.000 a.C." data-body="Los megalitos ('piedras grandes') son monumentos construidos con enormes bloques de piedra sin pulir. Los hay de tres tipos: el menhir (piedra sola hincada en la tierra), el dolmen (varias piedras en vertical que sostienen una horizontal, formando una cámara funeraria) y el crómlech (círculo de piedras, como Stonehenge). Su construcción requería una organización social compleja y conocimientos de astronomía, ya que muchos están alineados con el sol en los solsticios." data-curious="Stonehenge (Inglaterra) se construyó en varias fases entre el 3000 y el 1500 a.C. Las piedras más grandes pesan 50 toneladas. Los arqueólogos calculan que moverlas desde su lugar de origen (a 250 km) supuso millones de horas de trabajo. Aún no se sabe exactamente cómo lo hicieron.">
+            <div class="card-accent"></div>
+            <span class="card-icon">🗿</span>
+            <div class="card-title">Megalitos</div>
+            <div class="card-desc">Dólmenes, menhires y Stonehenge. La arquitectura colosal del Neolítico.</div>
+            <span class="card-tag">Arte y religión</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- COLUMNA EDAD METALES -->
+      <div class="column" data-era="metal">
+        <div class="col-header metal">
+          <div class="col-era">Edad de los Metales</div>
+          <h2>Cobre, Bronce y Hierro</h2>
+          <div class="col-dates">3.500 a.C. — 3.500 a.C. (escritura)</div>
+        </div>
+        <div class="card-stack">
+
+          <div class="card metal" data-era="metal" data-title="El descubrimiento de los metales" data-icon="⚒️" data-date="3.500 a.C." data-body="El primer metal que los humanos trabajaron fue el cobre, porque se puede encontrar en estado puro en la naturaleza y tiene un punto de fusión relativamente bajo. Pronto descubrieron que mezclando cobre y estaño se obtenía el bronce, mucho más duro y resistente. Finalmente, el hierro permitió fabricar herramientas y armas aún más eficaces. Cada nuevo metal transformó profundamente la economía, la guerra y la organización social." data-curious="El período entre la Edad del Cobre y la del Hierro a veces se llama 'Calcolítico'. Fue una época de transición fascinante: los humanos seguían usando piedra pero ya experimentaban con el metal. El famoso 'Hombre de los Hielos' (Ötzi), fallecido hace 5.300 años, llevaba un hacha de cobre.">
+            <div class="card-accent"></div>
+            <span class="card-icon">⚒️</span>
+            <div class="card-title">El descubrimiento de los metales</div>
+            <div class="card-desc">Cobre, bronce, hierro. Tres metales que cambiaron el curso de la historia.</div>
+            <span class="card-tag">Tecnología</span>
+          </div>
+
+          <div class="card metal" data-era="metal" data-title="Nuevas herramientas y armas" data-icon="⚔️" data-date="3.000 — 1.000 a.C." data-body="Los metales permitieron fabricar herramientas mucho más eficaces que la piedra: arados de metal para labrar la tierra más profundamente, hachas para talar bosques, sierras, escoplos. También permitieron crear armas muy superiores: espadas, lanzas, escudos, corazas. Esto tuvo consecuencias enormes: los grupos con armas de metal podían dominar a los que solo tenían piedra, lo que aceleró la formación de jerarquías y estados." data-curious="Las espadas de bronce de la Edad del Bronce podían medir hasta 80 cm y requerían un herrero especializado para fabricarlas. Eran objetos de lujo reservados a los guerreros de élite. Una espada de bronce equivalía en valor a decenas de vacas.">
+            <div class="card-accent"></div>
+            <span class="card-icon">⚔️</span>
+            <div class="card-title">Nuevas herramientas y armas</div>
+            <div class="card-desc">Arados, espadas, corazas. La metalurgia transformó la agricultura y la guerra.</div>
+            <span class="card-tag">Tecnología</span>
+          </div>
+
+          <div class="card metal" data-era="metal" data-title="Primeras ciudades y comercio" data-icon="🏛️" data-date="3.500 — 2.000 a.C." data-body="La riqueza generada por la agricultura intensificada con metales permitió que algunas personas se especializaran en trabajos que no eran producir comida: artesanos, comerciantes, sacerdotes, guerreros. Así nacieron las primeras ciudades y, con ellas, la división social del trabajo. El comercio a larga distancia se extendió porque los metales, especialmente el estaño para fabricar bronce, no se encontraban en todas partes." data-curious="La ciudad de Uruk (Mesopotamia, actual Iraq) fue posiblemente la primera del mundo, con más de 50.000 habitantes hacia el 3.000 a.C. Para administrar tantas personas y gestionar el comercio se inventó la escritura. Ahí termina la Prehistoria.">
+            <div class="card-accent"></div>
+            <span class="card-icon">🏛️</span>
+            <div class="card-title">Primeras ciudades y comercio</div>
+            <div class="card-desc">Uruk, especialización del trabajo, redes comerciales. El origen de la civilización.</div>
+            <span class="card-tag">Sociedad</span>
+          </div>
+
+          <div class="card metal" data-era="metal" data-title="Nuevas formas de organización social" data-icon="👑" data-date="3.000 — 1.000 a.C." data-body="Con los metales y las ciudades llegaron las desigualdades sociales. Antes, en el Paleolítico, todos los miembros de un grupo tenían roles similares. Ahora aparecieron jefes, guerreros, sacerdotes y artesanos especializados por encima, y campesinos y esclavos por debajo. Los jefes acumulaban riqueza (metales, ganado, tierras) y la transmitían a sus hijos. Nacía la propiedad privada y la herencia, y con ellas, las primeras monarquías." data-curious="Los enterramientos de la Edad del Bronce muestran claramente las desigualdades: algunos muertos se entierran con armas, joyas y objetos de lujo; otros, sin nada. Los arqueólogos pueden reconstruir la jerarquía social de una comunidad antigua solo mirando sus tumbas.">
+            <div class="card-accent"></div>
+            <span class="card-icon">👑</span>
+            <div class="card-title">Desigualdad y jerarquía social</div>
+            <div class="card-desc">Jefes, guerreros, artesanos, esclavos. El nacimiento de la desigualdad social.</div>
+            <span class="card-tag">Sociedad</span>
+          </div>
+
+          <div class="card metal" data-era="metal" data-title="El fin de la Prehistoria" data-icon="✍️" data-date="3.500 a.C. — Mesopotamia" data-body="La Prehistoria termina cuando los humanos inventan la escritura, hacia el 3.500 a.C. en Mesopotamia (actual Iraq). La primera escritura fue la cuneiforme, usada por los sumerios para llevar registros de comercio: cuántas cabezas de ganado, cuántos sacos de grano, cuántas jornadas de trabajo debía cada persona. No nació para escribir poesía, sino para hacer contabilidad. Con la escritura empieza la Historia: podemos leer lo que pensaban y hacían las personas del pasado con sus propias palabras." data-curious="El primer texto literario conocido de la historia es el 'Poema de Gilgamesh', escrito en cuneiforme hace más de 4.000 años. Es una historia épica sobre un héroe que busca la inmortalidad después de la muerte de su mejor amigo. ¿Te suena a algo moderno?">
+            <div class="card-accent"></div>
+            <span class="card-icon">✍️</span>
+            <div class="card-title">El fin de la Prehistoria</div>
+            <div class="card-desc">La escritura cuneiforme en Mesopotamia. Aquí empieza la Historia.</div>
+            <span class="card-tag">Hito clave</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="modal-close" id="modal-close" aria-label="Cerrar">✕</button>
+      <div class="modal-era" id="modal-era"></div>
+      <span class="modal-icon" id="modal-icon"></span>
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-date" id="modal-date"></div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-curious">
+        <strong>¿Sabías que...?</strong>
+        <span id="modal-curious"></span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="counter-bar" id="counter-bar">
+  <span>Mostrando <strong id="count-shown">15</strong> de <strong>15</strong> tarjetas</span>
+  <span style="color:#3A3228">·</span>
+  <span>Haz clic en una tarjeta para ver más información</span>
+</div>
+
+<script>
+const eraColors = {
+  paleolitico: { label: 'PALEOLÍTICO', color: '#C17F3B' },
+  neolitico: { label: 'NEOLÍTICO', color: '#2A9D6F' },
+  metal: { label: 'EDAD DE LOS METALES', color: '#5B6FBF' }
+};
+
+const cards = document.querySelectorAll('.card');
+const modal = document.getElementById('modal');
+const modalClose = document.getElementById('modal-close');
+const countShown = document.getElementById('count-shown');
+
+cards.forEach(card => {
+  card.addEventListener('click', () => {
+    const era = card.dataset.era;
+    const ec = eraColors[era];
+    document.getElementById('modal-era').textContent = ec.label;
+    document.getElementById('modal-era').style.color = ec.color;
+    document.getElementById('modal-icon').textContent = card.dataset.icon;
+    document.getElementById('modal-title').textContent = card.dataset.title;
+    document.getElementById('modal-date').textContent = card.dataset.date;
+    document.getElementById('modal-body').textContent = card.dataset.body;
+    document.getElementById('modal-curious').textContent = card.dataset.curious;
+    modal.classList.add('open');
+  });
+});
+
+modalClose.addEventListener('click', () => modal.classList.remove('open'));
+modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.f;
+    let shown = 0;
+    cards.forEach(card => {
+      const match = f === 'all' || card.dataset.era === f;
+      card.classList.toggle('hidden', !match);
+      if (match) shown++;
+    });
+    countShown.textContent = shown;
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') modal.classList.remove('open');
+});
+</script>
+</body>
+</html>
